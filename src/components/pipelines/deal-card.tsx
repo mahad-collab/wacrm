@@ -1,7 +1,7 @@
 "use client";
 
 import type { Deal, PipelineStage } from "@/types";
-import { Calendar, Check, X } from "lucide-react";
+import { Calendar, Check, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -80,6 +80,34 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         </span>
         <span className="truncate text-xs text-muted-foreground">{contactLabel}</span>
       </div>
+
+      {(deal.product || deal.litres) && (
+        <p className="mt-2 text-xs text-foreground">
+          {[
+            deal.product,
+            deal.litres
+              ? t("litres", { litres: Number(deal.litres).toLocaleString(locale) })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+
+      {stage?.stage_key === "credit_check" && (
+        <p
+          className={`mt-2 flex items-center gap-1 text-[11px] font-medium ${
+            deal.credit_approved_at ? "text-primary" : "text-muted-foreground"
+          }`}
+        >
+          {deal.credit_approved_at ? (
+            <ShieldCheck className="h-3 w-3" />
+          ) : (
+            <ShieldAlert className="h-3 w-3 text-red-500" />
+          )}
+          {deal.credit_approved_at ? t("approved") : t("awaitingApproval")}
+        </p>
+      )}
 
       <div className="mt-2 flex items-center justify-between">
         <span className="text-sm font-bold text-primary">

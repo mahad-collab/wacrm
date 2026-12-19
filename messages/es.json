@@ -754,6 +754,20 @@
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
       "toastDeleted": "\"{name}\" eliminado."
+    },
+    "dealer": {
+      "title": "Ficha del distribuidor",
+      "city": "Ciudad",
+      "depot": "Depósito asignado",
+      "creditLimit": "Límite de crédito",
+      "balance": "Saldo pendiente",
+      "terms": "Condiciones de pago",
+      "status": "Estado",
+      "active": "Activo",
+      "onHold": "Retenido",
+      "adminOnly": "Solo un administrador o propietario puede cambiar el límite de crédito, el saldo y el estado.",
+      "badAmount": "El límite de crédito y el saldo deben ser números.",
+      "importHint": "Columnas de distribuidor (opcionales): city, depot, credit_limit, outstanding_balance, payment_terms, dealer_status (active u on_hold). Las de crédito y estado solo se importan si eres administrador."
     }
   },
   "Pipelines": {
@@ -768,7 +782,7 @@
       "newPipeline": "Nuevo pipeline",
       "pipelineName": "Nombre del pipeline",
       "pipelineNamePlaceholder": "p. ej. Ventas corporativas",
-      "defaultStagesDesc": "Las etapas predeterminadas (Nuevo lead → Ganado) se crearán automáticamente.",
+      "defaultStagesDesc": "Las ocho etapas de pedidos (Consulta → Facturado y pagado) se crearán automáticamente.",
       "cancel": "Cancelar",
       "creating": "Creando...",
       "createPipelineBtn": "Crear pipeline",
@@ -778,12 +792,16 @@
       "toastPipelineCreated": "Pipeline creado",
       "toastNotLinkedToAccount": "Tu perfil no está vinculado a una cuenta.",
       "defaultPipelineName": "Pipeline de ventas",
-      "defaultStages": {
-        "newLead": "Nuevo lead",
-        "qualified": "Calificado",
-        "proposalSent": "Propuesta enviada",
-        "negotiation": "Negociación",
-        "won": "Ganado"
+      "whatsappOrder": "Nuevo pedido de WhatsApp",
+      "dealerStages": {
+        "inquiry": "Consulta",
+        "quoted": "Cotizado",
+        "order_confirmed": "Pedido confirmado",
+        "credit_check": "Revisión de crédito y pago",
+        "dispatch_scheduled": "Despacho programado",
+        "dispatched": "Despachado",
+        "delivered": "Entregado",
+        "invoiced_paid": "Facturado y pagado"
       }
     },
     "board": {
@@ -793,20 +811,22 @@
     "card": {
       "noContact": "Sin contacto",
       "won": "Ganado",
-      "lost": "Perdido"
+      "lost": "Perdido",
+      "litres": "{litres} L",
+      "approved": "Aprobado",
+      "awaitingApproval": "Pendiente de aprobación"
     },
     "form": {
       "editDeal": "Editar negocio",
       "newDeal": "Nuevo negocio",
       "title": "Título",
-      "titlePlaceholder": "Título del negocio",
-      "contact": "Contacto",
-      "selectContact": "Selecciona un contacto",
-      "searchContacts": "Buscar contactos por nombre o teléfono",
+      "titlePlaceholder": "Déjalo en blanco para completarlo automáticamente",
+      "contact": "Distribuidor",
+      "selectContact": "Selecciona un distribuidor",
+      "searchContacts": "Buscar distribuidores por nombre o teléfono",
       "linkToConversation": "Vincular a una conversación",
       "value": "Valor",
       "currency": "Moneda",
-      "expectedCloseDate": "Fecha estimada de cierre",
       "stage": "Etapa",
       "assignedTo": "Asignado a",
       "unassigned": "Sin asignar",
@@ -824,7 +844,7 @@
       "confirm": "Confirmar",
       "deleting": "Eliminando...",
       "deleteDeal": "Eliminar negocio",
-      "toastRequired": "Título, contacto y etapa son obligatorios",
+      "toastRequired": "El distribuidor y la etapa son obligatorios",
       "toastFailedSave": "Error al guardar el negocio",
       "toastNotSignedIn": "No has iniciado sesión",
       "toastNotLinked": "Tu perfil no está vinculado a una cuenta.",
@@ -836,7 +856,9 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
-      "toastDeleted": "Negocio eliminado"
+      "toastDeleted": "Negocio eliminado",
+      "invalidAmounts": "Los litros, la tarifa y las cantidades deben ser números mayores que cero.",
+      "valueComputed": "Calculado como litros × tarifa"
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -871,12 +893,87 @@
       "avgDealSize": "Ticket promedio",
       "avgDealSizeTooltip": "Valor del pipeline dividido por el total de negocios: el valor promedio de un solo negocio no perdido.",
       "weightedValue": "Valor ponderado",
-      "weightedValueTooltip": "Ingresos esperados: el valor de cada negocio abierto × la probabilidad de su etapa. Primera etapa ≈ 10%, las etapas avanzan hasta 90%, Ganado = 100%. Los negocios perdidos se excluyen.",
+      "weightedValueTooltip": "Ingresos esperados: el valor de cada negocio abierto × el peso de su etapa, del 10 % en Consulta al 98 % en Entregado. Se excluyen los ganados y perdidos.",
       "wonThisMonth": "Ganados este mes",
       "wonThisMonthTooltip": "Negocios marcados como ganados desde el primer día del mes actual.",
       "lostThisMonth": "Perdidos este mes",
       "lostThisMonthTooltip": "Negocios marcados como perdidos desde el primer día del mes actual.",
       "howCalculated": "Cómo se calcula {label}"
+    },
+    "order": {
+      "product": "Producto",
+      "litres": "Litros pedidos",
+      "rate": "Tarifa por litro",
+      "rateLockedHint": "La tarifa se bloquea al confirmar el pedido. Devuelve el negocio a Cotizado para cambiarla.",
+      "depot": "Depósito o punto de carga",
+      "deliveryDate": "Fecha de entrega solicitada",
+      "paymentMode": "Forma de pago",
+      "source": "Origen",
+      "choose": "Elegir…",
+      "vehicle": "Número de vehículo",
+      "driver": "Conductor",
+      "challan": "N.º de pase o albarán",
+      "loaded": "Litros cargados",
+      "delivered": "Litros entregados",
+      "variance": "Diferencia (litros)",
+      "lostReason": "Motivo de pérdida",
+      "lostReasonPlaceholder": "Si se perdió, elige un motivo…",
+      "history": "Historial de etapas",
+      "paymentModes": {
+        "cash": "Efectivo",
+        "bank_transfer": "Transferencia bancaria",
+        "cheque": "Cheque",
+        "credit": "Crédito"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "phone": "Teléfono",
+        "visit": "Visita"
+      },
+      "lostReasons": {
+        "rate_too_high": "Tarifa demasiado alta",
+        "credit_hold": "Crédito retenido",
+        "bought_elsewhere": "Compró en otro lugar",
+        "short_supply": "Falta de suministro",
+        "dealer_cancelled": "Cancelado por el distribuidor",
+        "other": "Otro"
+      }
+    },
+    "credit": {
+      "title": "Revisión de crédito y pago",
+      "limit": "Límite de crédito",
+      "outstanding": "Saldo pendiente",
+      "available": "Crédito disponible",
+      "orderValue": "Valor del pedido",
+      "notSet": "Sin definir",
+      "noLimitWarning": "Este distribuidor no tiene límite de crédito registrado. Añade una nota para aprobarlo igualmente.",
+      "overLimitWarning": "Este pedido supera el crédito disponible. Añade una nota para aprobarlo igualmente.",
+      "note": "Nota de aprobación",
+      "noteRequired": "Motivo de la aprobación (obligatorio)",
+      "noteOptional": "Nota, p. ej. referencia de la transferencia (opcional)",
+      "saveFirst": "Guarda los cambios antes de aprobar.",
+      "approve": "Aprobar",
+      "approvedOn": "Aprobado el {date}",
+      "toastApproved": "Crédito aprobado",
+      "toastFailed": "No se pudo aprobar"
+    },
+    "rules": {
+      "credit_approval_required": "Este pedido necesita primero la aprobación de crédito o pago.",
+      "credit_approver_only": "Solo un administrador o propietario puede aprobar el crédito.",
+      "credit_needs_value": "Añade los litros y la tarifa antes de aprobar.",
+      "credit_note_required": "Añade una nota que explique por qué se aprueba por encima del límite.",
+      "dealer_on_hold": "Este distribuidor está retenido, así que no se puede confirmar el pedido.",
+      "rate_locked": "La tarifa está bloqueada. Devuelve el negocio a Cotizado para cambiarla.",
+      "lost_reason_required": "Elige un motivo antes de marcarlo como perdido.",
+      "dealer_credit_admin_only": "Solo un administrador o propietario puede cambiar el crédito o el estado del distribuidor."
+    },
+    "whatsappOrder": {
+      "title": "Nuevo pedido de WhatsApp",
+      "message": "Mensaje del distribuidor",
+      "messagePlaceholder": "Pega aquí el mensaje de WhatsApp…",
+      "hint": "El producto, los litros, la tarifa y la forma de pago se completan cuando el mensaje es claro. Revísalos antes de guardar.",
+      "create": "Crear pedido",
+      "toastCreated": "Pedido creado"
     }
   },
   "Broadcasts": {

@@ -27,6 +27,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { DealerFields } from './dealer-fields';
+import { dealerColumns, dealerDraft } from '@/lib/contacts/dealer-record';
 
 interface ContactFormProps {
   open: boolean;
@@ -49,13 +51,15 @@ export function ContactForm({
 }: ContactFormProps) {
   const t = useTranslations('Contacts.form');
   const supabase = createClient();
-  const { accountId } = useAuth();
+  const tDealer = useTranslations('Contacts.dealer');
+  const { accountId, canEditSettings } = useAuth();
   const isEdit = !!contact;
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [dealer, setDealer] = useState(() => dealerDraft());
   const [saving, setSaving] = useState(false);
 
   // Duplicate-phone detection for NEW contacts. `exact` (same digits)
@@ -77,6 +81,7 @@ export function ContactForm({
       setPhone(contact?.phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setDealer(dealerDraft(contact));
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
       fetchTags();
@@ -150,6 +155,12 @@ export function ContactForm({
       return;
     }
 
+    const dealerCols = dealerColumns(dealer, canEditSettings);
+    if (!dealerCols) {
+      toast.error(tDealer('badAmount'));
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -170,6 +181,7 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...dealerCols,
             updated_at: new Date().toISOString(),
           })
           .eq('id', contactId);
@@ -184,6 +196,7 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...dealerCols,
           })
           .select('id')
           .single();
@@ -235,7 +248,7 @@ export function ContactForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-popover border-border text-popover-foreground sm:max-w-md">
+      <DialogContent className="bg-popover border-border text-popover-foreground max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-popover-foreground">
             {isEdit ? t('editTitle') : t('addTitle')}
@@ -335,6 +348,8 @@ export function ContactForm({
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
+
+          <DealerFields draft={dealer} onChange={setDealer} />
 
           <div className="space-y-2">
             <Label className="text-muted-foreground">{t('tagsLabel')}</Label>

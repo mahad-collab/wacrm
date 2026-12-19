@@ -1,3 +1,9 @@
+import type {
+  DealSource,
+  LostReason,
+  PaymentMode,
+  StageKey,
+} from '@/lib/pipelines/dealer-orders';
 import type { AccountRole } from "@/lib/auth/roles";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
 
@@ -119,6 +125,13 @@ export interface Contact {
   email?: string;
   company?: string;
   avatar_url?: string;
+  // Dealer record (migration 061). Credit fields are admin-only writes.
+  city?: string | null;
+  credit_limit?: number | null;
+  outstanding_balance?: number;
+  payment_terms?: string | null;
+  assigned_depot?: string | null;
+  dealer_status?: 'active' | 'on_hold';
   created_at: string;
   updated_at: string;
   /** Hydrated by queries that embed `contact_tags(tags(*))` (e.g. the
@@ -383,6 +396,8 @@ export interface PipelineStage {
   name: string;
   position: number;
   color: string;
+  /** Set on the dealer-order stages (migration 061); null on custom ones. */
+  stage_key?: StageKey | null;
   created_at: string;
 }
 
@@ -404,7 +419,29 @@ export interface Deal {
   value: number;
   currency?: string;
   notes?: string;
+  /** Shown as the requested delivery date. */
   expected_close_date?: string;
+  // Dealer order (migration 061). `value` is computed from litres × rate
+  // by the database whenever both are set.
+  product?: string | null;
+  litres?: number | null;
+  rate_per_litre?: number | null;
+  depot?: string | null;
+  payment_mode?: PaymentMode | null;
+  source?: DealSource | null;
+  /** The dealer's WhatsApp message the order was created from. */
+  source_message?: string | null;
+  vehicle_number?: string | null;
+  driver_name?: string | null;
+  challan_number?: string | null;
+  litres_loaded?: number | null;
+  litres_delivered?: number | null;
+  /** Generated: delivered − loaded. Read-only. */
+  litres_variance?: number | null;
+  lost_reason?: LostReason | null;
+  credit_approved_at?: string | null;
+  credit_approved_by?: string | null;
+  credit_note?: string | null;
   status?: DealStatus;
   created_at: string;
   updated_at?: string;

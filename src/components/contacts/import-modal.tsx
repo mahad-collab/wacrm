@@ -8,6 +8,7 @@ import {
   isUniqueViolation,
   normalizeKey,
 } from '@/lib/contacts/dedupe';
+import { dealerColumns } from '@/lib/contacts/dealer-record';
 import {
   parseContactCsv,
   type ParsedContactRow,
@@ -128,6 +129,7 @@ export function ImportModal({
 }: ImportModalProps) {
   const t = useTranslations('Contacts.importModal');
   const supabase = createClient();
+  const tDealer = useTranslations('Contacts.dealer');
   const { accountId, canEditSettings } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -256,6 +258,16 @@ export function ImportModal({
           skipped++;
           return false;
         }
+        // Never import a mistyped credit limit as "none".
+        if (row.dealer && !dealerColumns(row.dealer, canEditSettings)) {
+          failed++;
+          failedDetails.push({
+            phone: row.phone,
+            name: row.name,
+            reason: tDealer('badAmount'),
+          });
+          return false;
+        }
         return true;
       });
 
@@ -289,6 +301,7 @@ export function ImportModal({
           name: row.name || null,
           email: row.email || null,
           company: row.company || null,
+          ...(row.dealer ? dealerColumns(row.dealer, canEditSettings) : {}),
         }));
 
         const { data, error } = await supabase
@@ -446,6 +459,9 @@ export function ImportModal({
                 })
               }}
             />
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {tDealer('importHint')}
+            </p>
           </DialogHeader>
 
           <div

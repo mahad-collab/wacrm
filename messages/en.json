@@ -754,6 +754,20 @@
       "toastRenameFailed": "Could not rename field.",
       "toastDeleteFailed": "Could not delete field.",
       "toastDeleted": "Deleted \"{name}\"."
+    },
+    "dealer": {
+      "title": "Dealer record",
+      "city": "City",
+      "depot": "Assigned depot",
+      "creditLimit": "Credit limit",
+      "balance": "Outstanding balance",
+      "terms": "Payment terms",
+      "status": "Status",
+      "active": "Active",
+      "onHold": "On hold",
+      "adminOnly": "Only an admin or owner can change the credit limit, balance and status.",
+      "badAmount": "Credit limit and balance must be numbers.",
+      "importHint": "Dealer columns (optional): city, depot, credit_limit, outstanding_balance, payment_terms, dealer_status (active or on_hold). Credit columns and status are only imported for admins."
     }
   },
   "Pipelines": {
@@ -768,7 +782,7 @@
       "newPipeline": "New Pipeline",
       "pipelineName": "Pipeline Name",
       "pipelineNamePlaceholder": "e.g., Enterprise Sales",
-      "defaultStagesDesc": "Default stages (New Lead → Won) will be created automatically.",
+      "defaultStagesDesc": "The eight dealer order stages (Inquiry → Invoiced and paid) will be created automatically.",
       "cancel": "Cancel",
       "creating": "Creating...",
       "createPipelineBtn": "Create Pipeline",
@@ -778,12 +792,16 @@
       "toastPipelineCreated": "Pipeline created",
       "toastNotLinkedToAccount": "Your profile is not linked to an account.",
       "defaultPipelineName": "Sales Pipeline",
-      "defaultStages": {
-        "newLead": "New Lead",
-        "qualified": "Qualified",
-        "proposalSent": "Proposal Sent",
-        "negotiation": "Negotiation",
-        "won": "Won"
+      "whatsappOrder": "New order from WhatsApp",
+      "dealerStages": {
+        "inquiry": "Inquiry",
+        "quoted": "Quoted",
+        "order_confirmed": "Order confirmed",
+        "credit_check": "Credit and payment check",
+        "dispatch_scheduled": "Dispatch scheduled",
+        "dispatched": "Dispatched",
+        "delivered": "Delivered",
+        "invoiced_paid": "Invoiced and paid"
       }
     },
     "board": {
@@ -793,20 +811,22 @@
     "card": {
       "noContact": "No contact",
       "won": "Won",
-      "lost": "Lost"
+      "lost": "Lost",
+      "litres": "{litres} L",
+      "approved": "Approved",
+      "awaitingApproval": "Waiting for approval"
     },
     "form": {
       "editDeal": "Edit Deal",
       "newDeal": "New Deal",
       "title": "Title",
-      "titlePlaceholder": "Deal title",
-      "contact": "Contact",
-      "selectContact": "Select a contact",
-      "searchContacts": "Search contacts by name or phone",
+      "titlePlaceholder": "Leave blank to fill in automatically",
+      "contact": "Dealer",
+      "selectContact": "Select a dealer",
+      "searchContacts": "Search dealers by name or phone",
       "linkToConversation": "Link to Conversation",
       "value": "Value",
       "currency": "Currency",
-      "expectedCloseDate": "Expected Close Date",
       "stage": "Stage",
       "assignedTo": "Assigned To",
       "unassigned": "Unassigned",
@@ -824,7 +844,7 @@
       "confirm": "Confirm",
       "deleting": "Deleting...",
       "deleteDeal": "Delete Deal",
-      "toastRequired": "Title, contact, and stage are required",
+      "toastRequired": "Dealer and stage are required",
       "toastFailedSave": "Failed to save deal",
       "toastNotSignedIn": "Not signed in",
       "toastNotLinked": "Your profile is not linked to an account.",
@@ -836,7 +856,9 @@
       "toastMarkedLost": "Marked as lost",
       "toastReopened": "Deal reopened",
       "toastFailedDelete": "Failed to delete deal",
-      "toastDeleted": "Deal deleted"
+      "toastDeleted": "Deal deleted",
+      "invalidAmounts": "Litres, rate and quantities must be plain numbers above zero.",
+      "valueComputed": "Calculated from litres × rate"
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -871,12 +893,87 @@
       "avgDealSize": "Avg Deal Size",
       "avgDealSizeTooltip": "Pipeline Value divided by Total Deals — the average value of a single non-lost deal.",
       "weightedValue": "Weighted Value",
-      "weightedValueTooltip": "Expected revenue: each open deal's value × its stage probability. First stage ≈ 10%, stages progress up to 90%, Won = 100%. Lost deals are excluded.",
+      "weightedValueTooltip": "Expected revenue: each open deal's value × its stage weight, from 10% at Inquiry to 98% at Delivered. Won and lost deals are excluded.",
       "wonThisMonth": "Won This Month",
       "wonThisMonthTooltip": "Deals marked as Won since the first day of the current month.",
       "lostThisMonth": "Lost This Month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
       "howCalculated": "How {label} is calculated"
+    },
+    "order": {
+      "product": "Product",
+      "litres": "Litres ordered",
+      "rate": "Rate per litre",
+      "rateLockedHint": "The rate is locked once the order is confirmed. Move the deal back to Quoted to change it.",
+      "depot": "Depot or loading point",
+      "deliveryDate": "Requested delivery date",
+      "paymentMode": "Payment mode",
+      "source": "Source",
+      "choose": "Choose…",
+      "vehicle": "Vehicle number",
+      "driver": "Driver",
+      "challan": "Gate pass or challan no.",
+      "loaded": "Litres loaded",
+      "delivered": "Litres delivered",
+      "variance": "Variance (litres)",
+      "lostReason": "Lost reason",
+      "lostReasonPlaceholder": "If lost, choose a reason…",
+      "history": "Stage history",
+      "paymentModes": {
+        "cash": "Cash",
+        "bank_transfer": "Bank transfer",
+        "cheque": "Cheque",
+        "credit": "Credit"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "phone": "Phone",
+        "visit": "Visit"
+      },
+      "lostReasons": {
+        "rate_too_high": "Rate too high",
+        "credit_hold": "Credit hold",
+        "bought_elsewhere": "Dealer bought elsewhere",
+        "short_supply": "Short supply",
+        "dealer_cancelled": "Dealer cancelled",
+        "other": "Other"
+      }
+    },
+    "credit": {
+      "title": "Credit and payment check",
+      "limit": "Credit limit",
+      "outstanding": "Outstanding balance",
+      "available": "Available credit",
+      "orderValue": "Order value",
+      "notSet": "Not set",
+      "noLimitWarning": "This dealer has no credit limit on file. Add a note to approve anyway.",
+      "overLimitWarning": "This order is more than the dealer's available credit. Add a note to approve anyway.",
+      "note": "Approval note",
+      "noteRequired": "Reason for approving (required)",
+      "noteOptional": "Note, e.g. bank transfer reference (optional)",
+      "saveFirst": "Save your changes before approving.",
+      "approve": "Approve",
+      "approvedOn": "Approved on {date}",
+      "toastApproved": "Credit approved",
+      "toastFailed": "Could not approve"
+    },
+    "rules": {
+      "credit_approval_required": "This order needs credit or payment approval first.",
+      "credit_approver_only": "Only an admin or owner can approve credit.",
+      "credit_needs_value": "Add litres and a rate before approving.",
+      "credit_note_required": "Add a note explaining why this is approved over the credit limit.",
+      "dealer_on_hold": "This dealer is on hold, so the order can't be confirmed.",
+      "rate_locked": "The rate is locked. Move the deal back to Quoted to change it.",
+      "lost_reason_required": "Choose a reason before marking this as lost.",
+      "dealer_credit_admin_only": "Only an admin or owner can change a dealer's credit or hold status."
+    },
+    "whatsappOrder": {
+      "title": "New order from WhatsApp",
+      "message": "Dealer's message",
+      "messagePlaceholder": "Paste the WhatsApp message here…",
+      "hint": "Product, litres, rate and payment mode are filled in when they're clear from the message. Check them before saving.",
+      "create": "Create order",
+      "toastCreated": "Order created"
     }
   },
   "Broadcasts": {

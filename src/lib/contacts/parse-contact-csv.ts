@@ -3,13 +3,31 @@
  * tag-column handling stays aligned with phone/name/email/company.
  */
 
+import { dealerDraft, type DealerDraft } from './dealer-record';
+
 export interface ParsedContactRow {
   phone: string;
   name?: string;
   email?: string;
   company?: string;
+  /** Present when the CSV has any dealer column (see DEALER_COLUMNS). */
+  dealer?: DealerDraft;
   /** Tag names from the optional `tags` column (comma/semicolon separated). */
   tagNames: string[];
+}
+
+/** CSV header → dealer field. */
+const DEALER_COLUMNS = {
+  city: 'city',
+  depot: 'depot',
+  credit_limit: 'creditLimit',
+  outstanding_balance: 'balance',
+  payment_terms: 'terms',
+  dealer_status: 'status',
+} as const;
+
+function parseStatus(raw: string): DealerDraft['status'] {
+  return /^(on[ _-]?)?hold$/i.test(raw) ? 'on_hold' : 'active';
 }
 
 /** Split a CSV cell into unique tag names (case-insensitive de-dupe). */
@@ -76,6 +94,10 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
   const companyIdx = headers.indexOf('company');
   const tagsIdx = headers.indexOf('tags');
 
+  const dealerIdx = Object.entries(DEALER_COLUMNS)
+    .map(([header, field]) => [field, headers.indexOf(header)] as const)
+    .filter(([, idx]) => idx >= 0);
+
   const rows: ParsedContactRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {
@@ -91,8 +113,19 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     // row count silently short of what's actually in the file.
     const phone = values[phoneIdx]?.replace(/["']/g, '').trim() ?? '';
 
+    let dealer: DealerDraft | undefined;
+    if (dealerIdx.length > 0) {
+      dealer = dealerDraft();
+      for (const [field, idx] of dealerIdx) {
+        const raw = values[idx]?.replace(/["']/g, '').trim() ?? '';
+        if (field === 'status') dealer.status = parseStatus(raw);
+        else dealer[field] = raw;
+      }
+    }
+
     rows.push({
       phone,
+      dealer,
       name:
         nameIdx >= 0
           ? values[nameIdx]?.replace(/["']/g, '').trim() || undefined

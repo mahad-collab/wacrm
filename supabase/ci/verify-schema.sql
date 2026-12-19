@@ -163,6 +163,14 @@ BEGIN
     RAISE EXCEPTION 'anon can execute dashboard_overview — migration 059 grants are wrong';
   END IF;
 
+  -- The credit gate (061) lives entirely in triggers; without them the
+  -- board would let an unapproved order through and look normal.
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_dealer_guard')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_record_stage')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'contacts_dealer_credit_guard') THEN
+    RAISE EXCEPTION 'dealer order triggers are missing — migration 061 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

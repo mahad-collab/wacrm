@@ -24,32 +24,43 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GitBranch, Plus, ChevronDown, Settings } from "lucide-react";
+import { GitBranch, MessageSquare, Plus, ChevronDown, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useTranslations } from "next-intl";
+import { WhatsAppOrderForm } from "@/components/pipelines/whatsapp-order-form";
+import {
+  DEALER_STAGES,
+  isDealerPipeline,
+  needsCreditApproval,
+  ruleCode,
+  type StageKey,
+} from "@/lib/pipelines/dealer-orders";
 
 // Pipeline creation is admin-class (settings-tier write under
 // the new RLS); deal creation is operational and only requires
 // agent+. The two CTAs gate on different `useCan` capabilities,
 // not on different copy.
 
-// Spec-defined seed — name and color per the product spec. Names are
-// message keys under `Pipelines.page.defaultStages` so the seeded
-// stages come out in the UI language.
-const SPEC_DEFAULT_STAGES = [
-  { nameKey: "newLead", color: "#3b82f6", position: 0 }, // blue
-  { nameKey: "qualified", color: "#eab308", position: 1 }, // yellow
-  { nameKey: "proposalSent", color: "#f97316", position: 2 }, // orange
-  { nameKey: "negotiation", color: "#8b5cf6", position: 3 }, // purple
-  { nameKey: "won", color: "#22c55e", position: 4 }, // green
-] as const;
+// New pipelines start with the dealer-order stages. Names are message
+// keys under `Pipelines.page.dealerStages` so they come out in the UI
+// language; `stage_key` is what the rules in migration 061 go by.
+function dealerStageRows(pipelineId: string, name: (key: StageKey) => string) {
+  return DEALER_STAGES.map((s, position) => ({
+    pipeline_id: pipelineId,
+    name: name(s.key),
+    color: s.color,
+    stage_key: s.key,
+    position,
+  }));
+}
 
 export default function PipelinesPage() {
   const t = useTranslations("Pipelines.page");
   const tGate = useTranslations("GatedButton");
+  const tRules = useTranslations("Pipelines.rules");
   const supabase = createClient();
   const canEditSettings = useCan("edit-settings");
   const canCreateDeals = useCan("send-messages");
@@ -70,6 +81,7 @@ export default function PipelinesPage() {
   // Deal form state is lifted here so both the top-bar "Add Deal" and
   // the per-column "+" trigger the same Sheet.
   const [dealFormOpen, setDealFormOpen] = useState(false);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
   const [defaultStageId, setDefaultStageId] = useState<string>("");
 
@@ -132,13 +144,9 @@ export default function PipelinesPage() {
       return null;
     }
 
-    const stagesPayload = SPEC_DEFAULT_STAGES.map((s) => ({
-      pipeline_id: pipeline.id,
-      name: t(`defaultStages.${s.nameKey}`),
-      color: s.color,
-      position: s.position,
-    }));
-    await supabase.from("pipeline_stages").insert(stagesPayload);
+    await supabase
+      .from("pipeline_stages")
+      .insert(dealerStageRows(pipeline.id, (key) => t(`dealerStages.${key}`)));
 
     return pipeline as Pipeline;
   }, [supabase, accountId, t]);
@@ -219,6 +227,11 @@ export default function PipelinesPage() {
 
   const handleDealMoved = useCallback(
     async (dealId: string, newStageId: string) => {
+      const deal = deals.find((d) => d.id === dealId);
+      if (deal && needsCreditApproval(stages, newStageId, deal.credit_approved_at)) {
+        toast.error(tRules("credit_approval_required"));
+        return;
+      }
       // Optimistic update — board already animated; just persist.
       setDeals((prev) =>
         prev.map((d) => (d.id === dealId ? { ...d, stage_id: newStageId } : d)),
@@ -228,11 +241,13 @@ export default function PipelinesPage() {
         .update({ stage_id: newStageId })
         .eq("id", dealId);
       if (error) {
-        toast.error(t("toastFailedMoveDeal"));
-        refreshDeals();
+        const code = ruleCode(error);
+        toast.error(code ? tRules(code) : t("toastFailedMoveDeal"));
       }
+      // Also after success: a move can change status or clear approval.
+      refreshDeals();
     },
-    [supabase, refreshDeals, t],
+    [supabase, deals, stages, refreshDeals, t, tRules],
   );
 
   const handleAddDeal = useCallback(
@@ -282,13 +297,9 @@ export default function PipelinesPage() {
       return;
     }
 
-    const stagesPayload = SPEC_DEFAULT_STAGES.map((s) => ({
-      pipeline_id: pipeline.id,
-      name: t(`defaultStages.${s.nameKey}`),
-      color: s.color,
-      position: s.position,
-    }));
-    await supabase.from("pipeline_stages").insert(stagesPayload);
+    await supabase
+      .from("pipeline_stages")
+      .insert(dealerStageRows(pipeline.id, (key) => t(`dealerStages.${key}`)));
 
     setNewPipelineName("");
     setNewPipelineOpen(false);
@@ -380,6 +391,18 @@ export default function PipelinesPage() {
             <Plus className="mr-1 h-4 w-4" />
             {t("addPipeline")}
           </GatedButton>
+          {isDealerPipeline(stages) && (
+            <GatedButton
+              variant="outline"
+              canAct={canCreateDeals}
+              gateReason={tGate("reasons.createDeals")}
+              onClick={() => setWhatsappOpen(true)}
+              className="border-border bg-card text-foreground hover:bg-muted"
+            >
+              <MessageSquare className="mr-1 h-4 w-4" />
+              {t("whatsappOrder")}
+            </GatedButton>
+          )}
           <GatedButton
             canAct={canCreateDeals}
             gateReason={tGate("reasons.createDeals")}
@@ -481,6 +504,14 @@ export default function PipelinesPage() {
           }}
         />
       )}
+
+      <WhatsAppOrderForm
+        open={whatsappOpen}
+        onOpenChange={setWhatsappOpen}
+        pipelineId={selectedPipelineId}
+        stages={stages}
+        onSaved={refreshDeals}
+      />
 
       {/* Deal Form (Sheet) */}
       <DealForm

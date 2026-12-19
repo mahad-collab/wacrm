@@ -44,6 +44,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import { DealerFields } from './dealer-fields';
+import { dealerColumns, dealerDraft } from '@/lib/contacts/dealer-record';
 
 interface ContactDetailViewProps {
   open: boolean;
@@ -59,9 +61,10 @@ export function ContactDetailView({
   onUpdated,
 }: ContactDetailViewProps) {
   const t = useTranslations('Contacts.detailView');
+  const tDealer = useTranslations('Contacts.dealer');
   const locale = useLocale();
   const supabase = createClient();
-  const { accountId, defaultCurrency } = useAuth();
+  const { accountId, defaultCurrency, canEditSettings } = useAuth();
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
@@ -97,6 +100,8 @@ export function ContactDetailView({
   const [savingCustom, setSavingCustom] = useState(false);
   const [loadingCustom, setLoadingCustom] = useState(false);
 
+  const [dealer, setDealer] = useState(() => dealerDraft());
+
   // Deals tab
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loadingDeals, setLoadingDeals] = useState(false);
@@ -117,6 +122,7 @@ export function ContactDetailView({
       setEditPhone(data.phone);
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setDealer(dealerDraft(data));
     }
     setLoading(false);
   }, [contactId, supabase]);
@@ -217,6 +223,12 @@ export function ContactDetailView({
       return;
     }
 
+    const dealerCols = dealerColumns(dealer, canEditSettings);
+    if (!dealerCols) {
+      toast.error(tDealer('badAmount'));
+      return;
+    }
+
     setSavingDetails(true);
     const { error } = await supabase
       .from('contacts')
@@ -225,6 +237,7 @@ export function ContactDetailView({
         phone: editPhone.trim(),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        ...dealerCols,
         updated_at: new Date().toISOString(),
       })
       .eq('id', contactId);
@@ -535,6 +548,7 @@ export function ContactDetailView({
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>
+                  <DealerFields draft={dealer} onChange={setDealer} />
                   <Button
                     onClick={saveDetails}
                     disabled={savingDetails}

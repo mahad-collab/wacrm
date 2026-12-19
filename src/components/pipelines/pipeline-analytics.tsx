@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { formatCurrency } from "@/lib/currency";
+import { stageWeight } from "@/lib/pipelines/dealer-orders";
 import { useTranslations } from "next-intl";
 
 interface PipelineAnalyticsProps {
@@ -28,6 +29,7 @@ interface PipelineAnalyticsProps {
 
 /**
  * Weighted pipeline value: value × per-stage probability.
+ * Dealer-order stages carry their own weight; custom stages fall back:
  * First stage ≈ 10%, stages interpolate up to 90% before the final stage,
  * final stage (Won) = 100%. Lost deals excluded.
  */
@@ -35,6 +37,8 @@ function computeStageProbability(
   stage: PipelineStage,
   sortedStages: PipelineStage[],
 ): number {
+  const known = stageWeight(stage.stage_key);
+  if (known !== null) return known;
   const n = sortedStages.length;
   if (n <= 1) return 1;
   const index = sortedStages.findIndex((s) => s.id === stage.id);
