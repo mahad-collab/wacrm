@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { CURRENCIES } from "@/lib/currency";
 import {
   LOST_REASONS,
   isDealerPipeline,
@@ -106,7 +105,6 @@ export function DealForm({
 
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
-  const [currency, setCurrency] = useState(defaultCurrency);
   const [contact, setContact] = useState<Contact | null>(null);
   const contactId = contact?.id ?? "";
   const [order, setOrder] = useState<OrderDraft>(EMPTY_ORDER);
@@ -141,19 +139,17 @@ export function DealForm({
     if (deal) {
       setTitle(deal.title);
       setValue(String(deal.value ?? ""));
-      setCurrency(deal.currency || defaultCurrency);
       setStageId(deal.stage_id);
       setAssignedTo(deal.assigned_to ?? "");
       setNotes(deal.notes ?? "");
     } else {
       setTitle("");
       setValue("");
-      setCurrency(defaultCurrency);
       setStageId(defaultStageId || stages[0]?.id || "");
       setAssignedTo("");
       setNotes("");
     }
-  }, [open, deal, defaultStageId, stages, defaultCurrency]);
+  }, [open, deal, defaultStageId, stages]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Load supporting data once the sheet is open
@@ -263,7 +259,7 @@ export function DealForm({
         title.trim() ||
         orderTitle(contact.name || contact.phone, order.product, parseAmount(order.litres)),
       value: computedValue ?? (parseFloat(value) || 0),
-      currency,
+      currency: defaultCurrency,
       contact_id: contactId,
       pipeline_id: pipelineId,
       stage_id: stageId,
@@ -429,16 +425,11 @@ export function DealForm({
               </div>
               <div className="grid gap-2">
                 <Label className="text-muted-foreground">{t("currency")}</Label>
+                {/* One currency per account; changed in Settings → Deals. */}
                 <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
                   className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
                 >
-                  {CURRENCIES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.code}
-                    </option>
-                  ))}
+                  <option>{defaultCurrency}</option>
                 </select>
               </div>
             </div>
