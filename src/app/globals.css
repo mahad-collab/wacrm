@@ -6,6 +6,9 @@
 
 @theme inline {
   --color-background: var(--background);
+  /* `text-primary` only: lets a dark accent use a lighter shade for
+     links and icons while `bg-primary` keeps the brand color. */
+  --text-color-primary: var(--primary-text);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -76,7 +79,7 @@
  * --sidebar-ring) live in the ACCENT blocks. They set disjoint
  * variables, so cascade order between them doesn't matter.
  *
- * `:root` carries the dark-mode + violet defaults so a visitor
+ * `:root` carries the dark-mode + puma defaults so a visitor
  * renders correctly before JS runs; the boot script in
  * layout.tsx replays the saved mode + accent before first paint.
  *
@@ -160,6 +163,30 @@ html[data-mode="light"] {
 /* ---- ACCENT: primary color ---- */
 
 :root,
+html[data-theme="puma"] {
+  --primary: #006c43;
+  --primary-text: var(--primary);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: #007f4f;
+  --primary-soft: rgb(0 108 67 / 0.12);
+  --primary-soft-2: rgb(0 108 67 / 0.2);
+  --ring: #006c43;
+  --chart-1: #006c43;
+  --sidebar-primary: #006c43;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: #006c43;
+}
+
+/* Puma green is too dark to read as text on dark surfaces. */
+html[data-theme="puma"][data-mode="dark"] {
+  --primary-text: #34b882;
+  --primary-soft: rgb(52 184 130 / 0.14);
+  --primary-soft-2: rgb(52 184 130 / 0.22);
+  --ring: #34b882;
+  --chart-1: #34b882;
+  --sidebar-ring: #34b882;
+}
+
 html[data-theme="violet"] {
   --primary: oklch(0.526 0.247 293);
   --primary-foreground: oklch(0.985 0 0);

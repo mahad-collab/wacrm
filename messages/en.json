@@ -2049,9 +2049,13 @@
         "dark": "dark"
       },
       "themes": {
+        "puma": {
+          "name": "Puma Green",
+          "tagline": "The default — Puma Energy brand green."
+        },
         "violet": {
           "name": "Violet",
-          "tagline": "The default — confident, slightly playful."
+          "tagline": "Confident, slightly playful."
         },
         "emerald": {
           "name": "Emerald",

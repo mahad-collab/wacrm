@@ -2049,9 +2049,13 @@
         "dark": "oscuro"
       },
       "themes": {
+        "puma": {
+          "name": "Verde Puma",
+          "tagline": "El predeterminado: el verde de la marca Puma Energy."
+        },
         "violet": {
           "name": "Violeta",
-          "tagline": "El predeterminado: transmite confianza con un toque divertido."
+          "tagline": "Transmite confianza con un toque divertido."
         },
         "emerald": {
           "name": "Esmeralda",

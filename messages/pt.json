@@ -2049,9 +2049,13 @@
         "dark": "escuro"
       },
       "themes": {
+        "puma": {
+          "name": "Verde Puma",
+          "tagline": "O padrão — o verde da marca Puma Energy."
+        },
         "violet": {
           "name": "Violeta",
-          "tagline": "O padrão — transmite confiança com um toque descontraído."
+          "tagline": "Transmite confiança com um toque descontraído."
         },
         "emerald": {
           "name": "Esmeralda",

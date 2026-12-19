@@ -2049,9 +2049,13 @@
         "dark": "다크"
       },
       "themes": {
+        "puma": {
+          "name": "푸마 그린",
+          "tagline": "Puma Energy 브랜드의 녹색을 사용한 기본 테마입니다."
+        },
         "violet": {
           "name": "바이올렛",
-          "tagline": "자신감에 경쾌함을 더한 기본 테마입니다."
+          "tagline": "자신감에 경쾌함을 더한 테마입니다."
         },
         "emerald": {
           "name": "에메랄드",
